@@ -2020,10 +2020,13 @@ public class PrintServiceImpl implements PrintService{
 		if (cardDetails != null && !cardDetails.isEmpty()) {
 			CardDetail cardDetail = cardDetails.get(0);
 
-			if (Boolean.TRUE.equals(cardDetail.getIsReadyToPush())
+			if ((Boolean.TRUE.equals(cardDetail.getIsReadyToPush())
 					&& !Boolean.TRUE.equals(cardDetail.getIsProcessing())
 					&& !Boolean.TRUE.equals(cardDetail.getIsPushed())
-					&& cardDetail.getRemark() == null) {
+					&& cardDetail.getRemark() == null) ||
+					cardDetail.getRemark().equalsIgnoreCase("Error while sending to perso")) {
+				cardDetail.setRemark(null);
+				cardDetail.setIsFailed(false);
 				processSingleRequest(cardDetail);
 			}
 
