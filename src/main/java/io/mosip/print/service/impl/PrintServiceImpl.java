@@ -2031,7 +2031,7 @@ public class PrintServiceImpl implements PrintService{
 					&& !Boolean.TRUE.equals(cardDetail.getIsProcessing())
 					&& !Boolean.TRUE.equals(cardDetail.getIsPushed())
 					&& cardDetail.getRemark() == null) ||
-					cardDetail.getRemark().equalsIgnoreCase("Error while sending to perso")) {
+					"Error while sending to perso".equalsIgnoreCase(cardDetail.getRemark())) {
 				cardDetail.setRemark(null);
 				cardDetail.setIsFailed(false);
 				processSingleRequest(cardDetail);
