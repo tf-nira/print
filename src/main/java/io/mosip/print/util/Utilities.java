@@ -2,12 +2,16 @@ package io.mosip.print.util;
 
 import java.io.IOException;
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.mosip.kernel.core.util.DateUtils;
@@ -380,5 +384,43 @@ public class Utilities {
 		}
 
 		return tagResponseDto != null ? tagResponseDto.getTags() : null;
+	}
+
+	public LocalDate getCreatedTime(String id, String process) throws ApisResourceAccessException, PacketManagerException, io.mosip.kernel.core.util.exception.JsonProcessingException, IOException {
+		if (process.startsWith("ALIEN")) {
+			process = process.substring("ALIEN".length());
+		}
+		MetaDataRequestDto metaDataRequestDto = new MetaDataRequestDto(id, null, process, false);
+
+		RequestWrapper<MetaDataRequestDto> request = new RequestWrapper<>();
+		request.setId(ID);
+		request.setVersion(VERSION);
+		request.setRequesttime(DateUtils.getUTCCurrentDateTime());
+		request.setRequest(metaDataRequestDto);
+
+		ResponseWrapper<Object> response = (ResponseWrapper<Object>) restClientService.postApi(
+				ApiName.PACKETMANAGER_METADATA, "", "", request, ResponseWrapper.class);
+
+		if (response.getErrors() != null && !response.getErrors().isEmpty()) {
+			ErrorDTO error = response.getErrors().get(0);
+			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(),
+					id, JsonUtils.javaObjectToJsonString(response));
+			if ("KER-PUT-024".equalsIgnoreCase(error.getErrorCode()))
+				return null;
+			if (OBJECT_DOESNOT_EXISTS_ERROR_CODE.equalsIgnoreCase(error.getErrorCode()))
+				throw new ObjectDoesnotExistsException(error.getErrorCode(), error.getMessage());
+			throw new PacketManagerException(error.getErrorCode(), error.getMessage());
+		}
+
+		JsonNode body = new ObjectMapper().valueToTree(response.getResponse());
+		JsonNode creationDate = body.path("fields").path("creationDate");
+		if (!creationDate.isTextual()) {
+			throw new IllegalStateException("Metadata response is missing response.fields.creationDate");
+		}
+
+		// e.g. "2026-12-17T09:58:05.126Z" -> 2026-12-17 (UTC date)
+		return OffsetDateTime.parse(creationDate.asText())
+				.withOffsetSameInstant(ZoneOffset.UTC)
+				.toLocalDate();
 	}
 }

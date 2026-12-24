@@ -967,6 +967,20 @@ public class PrintServiceImpl implements PrintService{
 			cardDetail.setRemark("Repeated Names");
 			return false;
 		}
+
+		LocalDate createdDate = null;
+		if (cardDetail.getRegId() != null && cardDetail.getRegId().length() == 14) {
+			try {
+				createdDate = utilities.getCreatedTime(cardDetail.getRegId(), process);
+				if (createdDate != null && createdDate.isAfter(CUTOFF_DATE))
+					return true;
+			} catch (ApisResourceAccessException | PacketManagerException
+					 | io.mosip.kernel.core.util.exception.JsonProcessingException
+					 | IOException | IllegalStateException e) {
+				printLogger.error("Unable to get creation date for {}", cardDetail.getRegId(), e);
+			}
+		}
+
 		if (cardDetail.getRegId().length() == 29) {
 			String datePart = cardDetail.getRegId().substring(15, 23);
 			LocalDate packetCreationDate = LocalDate.parse(datePart, REGID_DATE_FMT);
