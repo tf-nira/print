@@ -585,6 +585,7 @@ public class PrintServiceImpl implements PrintService{
 
 	public boolean generateCard(EventModel eventModel) {	
 
+		String registrationId = null;
 		String decodedCrdential = null;
 		String credential = null;
 		boolean isPrinted=false;
@@ -602,7 +603,7 @@ public class PrintServiceImpl implements PrintService{
 			Map proofMap = new HashMap<String, String>();
 			proofMap = (Map) eventModel.getEvent().getData().get("proof");
 			String sign = proofMap.get("signature").toString();
-			String registrationId = (String) eventModel.getEvent().getData().get("registrationId");
+			registrationId = (String) eventModel.getEvent().getData().get("registrationId");
 
 			boolean valid = isRecordValid(decodedCrdential, ecryptionPin, eventModel);
 			if (!valid) {
@@ -618,6 +619,8 @@ public class PrintServiceImpl implements PrintService{
 //			serviceCaller.callPersoService(persoRequestDto);	
 		}catch (Exception e){
 			printLogger.error(e.getMessage() , e);
+			printLogger.error("Error while saving card details for registration Id: {}",
+					registrationId);
 			return isPrinted=false;
 		}
 		return isPrinted=true;
