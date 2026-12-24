@@ -609,7 +609,7 @@ public class PrintServiceImpl implements PrintService{
 				printLogger.info("Skipping DB save for registrationId {} because record is invalid.", registrationId);
 				return isPrinted = true; // not an error — intentionally skipped
 			}
-
+			printLogger.info("Saving record for registration ID: {}", registrationId);
 			PersoRequestDto persoRequestDto = getPersoRequest(decodedCrdential,
 					eventModel.getEvent().getData().get("credentialType").toString(), ecryptionPin,
 					eventModel.getEvent().getTransactionId(), sign, "UIN", false, eventModel, registrationId, false,
