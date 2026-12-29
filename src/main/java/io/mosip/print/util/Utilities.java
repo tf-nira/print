@@ -338,6 +338,12 @@ public class Utilities {
 		request.setRequest(fieldDto);
 		ResponseWrapper<FieldResponseDTO> response = (ResponseWrapper) restClientService.postApi(ApiName.PACKETMANAGER_SEARCH_FIELDS, "", "", request, ResponseWrapper.class);
 
+		if (response == null) {
+			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(), id,
+					"Utilities::getFields()::exit response is null");
+			return null;
+		}
+
 		if (response.getErrors() != null && response.getErrors().size() > 0) {
 			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(), id, JsonUtils.javaObjectToJsonString(response));
 			ErrorDTO errorDTO = response.getErrors().iterator().next();
@@ -345,6 +351,12 @@ public class Utilities {
 				throw new ObjectDoesnotExistsException(errorDTO.getErrorCode(), errorDTO.getMessage());
 			else
 				throw new PacketManagerException(errorDTO.getErrorCode(), errorDTO.getMessage());
+		}
+
+		if (response.getResponse() == null) {
+			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(), id,
+					"Utilities::getFields()::exit response body is null");
+			return null;
 		}
 
 		FieldResponseDTO fieldResponseDto = objMapper.readValue(JsonUtils.javaObjectToJsonString(response.getResponse()), FieldResponseDTO.class);
@@ -401,6 +413,12 @@ public class Utilities {
 		ResponseWrapper<Object> response = (ResponseWrapper<Object>) restClientService.postApi(
 				ApiName.PACKETMANAGER_METADATA, "", "", request, ResponseWrapper.class);
 
+		if (response == null) {
+			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(), id,
+					"Utilities::getCreatedTime()::exit response is null");
+			return null;
+		}
+
 		if (response.getErrors() != null && !response.getErrors().isEmpty()) {
 			ErrorDTO error = response.getErrors().get(0);
 			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(),
@@ -410,6 +428,12 @@ public class Utilities {
 			if (OBJECT_DOESNOT_EXISTS_ERROR_CODE.equalsIgnoreCase(error.getErrorCode()))
 				throw new ObjectDoesnotExistsException(error.getErrorCode(), error.getMessage());
 			throw new PacketManagerException(error.getErrorCode(), error.getMessage());
+		}
+
+		if (response.getResponse() == null) {
+			printLogger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(), id,
+					"Utilities::getCreatedTime()::exit response body is null");
+			return null;
 		}
 
 		JsonNode body = new ObjectMapper().valueToTree(response.getResponse());
