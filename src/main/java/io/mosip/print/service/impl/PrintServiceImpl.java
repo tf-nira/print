@@ -647,7 +647,7 @@ public class PrintServiceImpl implements PrintService{
 			String requestId, String sign,
 			String cardType,
 			boolean isPasswordProtected, EventModel eventModel, String registrationId, boolean isBioExtractionRequired,
-			boolean enrollmentDistrictOnly) {
+			boolean enrollmentDistrictOnly) throws Exception {
 		printLogger.debug("PrintServiceImpl::getDocuments()::entry");
 		PersoRequestDto persoRequestDto=new PersoRequestDto();
 		String credentialSubject;
@@ -893,10 +893,13 @@ public class PrintServiceImpl implements PrintService{
 						}
 
 						cardDetailRepository.save(cardDetail);
+						printStatusUpdate(eventModel.getEvent().getTransactionId(), null, null, null, "STORED");
 						printLogger.info("Card details saved");
 					}
 				} catch (Exception e) {
 					printLogger.error("Error while saving data: ", e);
+					printStatusUpdate(eventModel.getEvent().getTransactionId(), null, null, e.getMessage(),
+							"FAILED");
 				}
 			}
 			
@@ -1613,7 +1616,7 @@ public class PrintServiceImpl implements PrintService{
 		return credentialSubject;
 	}
 
-	private void printStatusUpdate(String requestId, byte[] data, String credentialType, String errorMsg)
+	private void printStatusUpdate(String requestId, byte[] data, String credentialType, String errorMsg, String statusCode)
 			throws DataShareException, ApiNotAccessibleException, IOException, Exception {
 //		DataShare dataShare = null;
 //		dataShare = dataShareUtil.getDataShare(data, policyId, partnerId);
@@ -1622,7 +1625,7 @@ public class PrintServiceImpl implements PrintService{
 		StatusEvent sEvent = new StatusEvent();
 		sEvent.setId(UUID.randomUUID().toString());
 		sEvent.setRequestId(requestId);
-		sEvent.setStatus("RECEIVED");
+		sEvent.setStatus(statusCode);
 		sEvent.setUrl(null);
 		sEvent.setErrorMsg(errorMsg);	
 		sEvent.setTimestamp(Timestamp.valueOf(currentDtime).toString());
@@ -1673,7 +1676,7 @@ public class PrintServiceImpl implements PrintService{
 		if (cardUpdateInput.getTopic().equalsIgnoreCase("CREDENTIAL_STATUS_UPDATE")) {
 			try {
 				printStatusUpdate(cardUpdateInput.getEvent().getTransactionId(), null, cardUpdateInput.getTopic(),
-						cardUpdateInput.getEvent().getMsg());
+						cardUpdateInput.getEvent().getMsg(), "RECEIVED");
 				response.setSuccess(true);
 			} catch (Exception e) {
 				error = new ErrorDTO();
